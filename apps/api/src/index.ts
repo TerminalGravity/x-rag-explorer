@@ -47,6 +47,12 @@ app.get('/health', async (req: Request, res: Response) => {
   }
 });
 
+// Import routes
+import profilesRouter from './routes/profiles';
+import scrapingRouter from './routes/scraping';
+import chatRouter from './routes/chat';
+import vectorizationRouter from './routes/vectorization';
+
 // API Routes
 app.get('/api', (req: Request, res: Response) => {
   res.json({
@@ -56,10 +62,19 @@ app.get('/api', (req: Request, res: Response) => {
     endpoints: {
       health: '/health',
       profiles: '/api/profiles',
+      scraping: '/api/scraping',
+      jobs: '/api/jobs',
       chat: '/api/chat',
+      vectorization: '/api/vectorize',
     },
   });
 });
+
+// Mount routers
+app.use('/api/profiles', profilesRouter);
+app.use('/api', scrapingRouter);
+app.use('/api/chat', chatRouter);
+app.use('/api/vectorize', vectorizationRouter);
 
 // 404 handler
 app.use((req: Request, res: Response) => {

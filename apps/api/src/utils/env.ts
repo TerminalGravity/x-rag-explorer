@@ -19,6 +19,7 @@ const envSchema = z.object({
   // API Keys (optional for initial setup)
   APIFY_API_KEY: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
+  VOYAGE_API_KEY: z.string().optional(),
   PINECONE_API_KEY: z.string().optional(),
   PINECONE_ENVIRONMENT: z.string().optional(),
   PINECONE_INDEX_NAME: z.string().default('x-rag-explorer'),

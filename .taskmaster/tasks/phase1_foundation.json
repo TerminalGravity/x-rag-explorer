@@ -4,10 +4,10 @@
   "description": "Initialize project structure, backend skeleton, frontend skeleton, and shared packages",
   "phase": 1,
   "priority": "high",
-  "status": "in_progress",
-  "progress": 35,
+  "status": "completed",
+  "progress": 100,
   "estimatedHours": 3,
-  "actualHours": 1.5,
+  "actualHours": 2.5,
   "tags": ["setup", "foundation", "infrastructure"],
   "dependencies": [],
   "subtasks": [
@@ -30,7 +30,8 @@
         {
           "id": "1.1.3",
           "description": "Configure ESLint + Prettier",
-          "status": "pending"
+          "status": "completed",
+          "files": [".eslintrc.json", ".prettierrc", ".prettierignore"]
         },
         {
           "id": "1.1.4",
@@ -85,56 +86,64 @@
     {
       "id": "1.3",
       "title": "Initialize Frontend",
-      "status": "pending",
+      "status": "completed",
+      "completedAt": "2025-12-30T06:15:00Z",
       "items": [
         {
           "id": "1.3.1",
           "description": "Create Vite + React + TypeScript app",
-          "status": "pending"
+          "status": "completed",
+          "files": ["apps/web/vite.config.ts", "apps/web/tsconfig.json"]
         },
         {
           "id": "1.3.2",
           "description": "Set up Tailwind CSS",
-          "status": "pending"
+          "status": "completed",
+          "files": ["apps/web/tailwind.config.js", "apps/web/postcss.config.js"]
         },
         {
           "id": "1.3.3",
           "description": "Install shadcn/ui components",
-          "status": "pending"
+          "status": "pending",
+          "notes": "Deferred to Phase 4 when UI components are needed"
         },
         {
           "id": "1.3.4",
           "description": "Create basic routing (React Router)",
-          "status": "pending"
+          "status": "completed",
+          "files": ["apps/web/src/App.tsx", "apps/web/src/pages/*"]
         },
         {
           "id": "1.3.5",
           "description": "Set up Zustand store",
-          "status": "pending"
+          "status": "completed",
+          "files": ["apps/web/src/stores/profileStore.ts"]
         }
       ]
     },
     {
       "id": "1.4",
       "title": "Shared Packages",
-      "status": "pending",
+      "status": "completed",
+      "completedAt": "2025-12-30T06:15:00Z",
       "items": [
         {
           "id": "1.4.1",
           "description": "Create @x-rag/types package for shared interfaces",
-          "status": "pending",
-          "files": ["packages/types/src/index.ts"]
+          "status": "completed",
+          "files": ["packages/types/src/index.ts", "packages/types/package.json"]
         },
         {
           "id": "1.4.2",
           "description": "Create @x-rag/config for shared configs",
-          "status": "pending",
-          "files": ["packages/config/src/index.ts"]
+          "status": "completed",
+          "files": ["packages/config/src/index.ts", "packages/config/package.json"]
         },
         {
           "id": "1.4.3",
           "description": "Set up monorepo build pipeline",
-          "status": "pending"
+          "status": "completed",
+          "files": ["pnpm-workspace.yaml", "package.json"]
         }
       ]
     }

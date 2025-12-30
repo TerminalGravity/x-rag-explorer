@@ -4,9 +4,14 @@
   "private": true,
   "description": "Intelligent X (Twitter) Profile Analysis with RAG",
   "scripts": {
-    "dev": "pnpm --parallel --filter api --filter web dev",
+    "dev": "pnpm --parallel --filter @x-rag/api --filter @x-rag/web dev",
+    "dev:api": "pnpm --filter @x-rag/api dev",
+    "dev:web": "pnpm --filter @x-rag/web dev",
     "build": "pnpm -r build",
-    "clean": "pnpm -r clean"
+    "build:packages": "pnpm --filter @x-rag/types build && pnpm --filter @x-rag/config build",
+    "clean": "pnpm -r clean",
+    "lint": "eslint . --ext .ts,.tsx",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\""
   },
   "keywords": [
     "rag",

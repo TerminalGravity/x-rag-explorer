@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model Profile {
@@ -19,7 +20,17 @@ model Profile {
   lastScrapedAt   DateTime?
   scrapingStatus  String    @default("pending") // pending, in_progress, completed, failed
 
+  // Multimodal stats
+  totalTweets     Int       @default(0)
+  totalImages     Int       @default(0)
+  totalVideos     Int       @default(0)
+  vectorizedAt    DateTime?
+
+  // Relations
   tweets          Tweet[]
+  scrapeJobs      ScrapeJob[]
+  embeddingJobs   EmbeddingJob[]
+  contentChunks   ContentChunk[]
 
   @@map("profiles")
   @@index([username])
@@ -40,11 +51,142 @@ model Tweet {
   scrapedAt    DateTime @default(now())
   vectorized   Boolean  @default(false)
 
+  // Media flags
+  hasImages    Boolean  @default(false)
+  hasVideos    Boolean  @default(false)
+
+  // Relations
   profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  images       TweetImage[]
+  videos       TweetVideo[]
 
   @@map("tweets")
   @@index([profileId])
   @@index([createdAt])
   @@index([vectorized])
   @@index([threadId])
+}
+
+// Media content extracted from tweets
+model TweetImage {
+  id          String   @id @default(cuid())
+  tweetId     String
+  imageUrl    String   // Full resolution URL from Apify
+  altText     String?  @db.Text
+  width       Int?
+  height      Int?
+  position    Int      @default(0) // Order in tweet (0-3)
+  vectorized  Boolean  @default(false)
+  vectorId    String?  // Reference to vector DB entry
+  createdAt   DateTime @default(now())
+
+  tweet       Tweet    @relation(fields: [tweetId], references: [id], onDelete: Cascade)
+
+  @@map("tweet_images")
+  @@index([tweetId])
+  @@index([vectorized])
+}
+
+model TweetVideo {
+  id           String   @id @default(cuid())
+  tweetId      String
+  videoUrl     String   // MP4 URL from Apify
+  thumbnailUrl String?
+  duration     Int?     // Duration in seconds
+  width        Int?
+  height       Int?
+  variants     Json?    // Array of quality variants {bitrate, url, contentType}
+  transcribed  Boolean  @default(false)
+  transcription String? @db.Text
+  vectorized   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  tweet        Tweet    @relation(fields: [tweetId], references: [id], onDelete: Cascade)
+  frames       VideoFrame[]
+
+  @@map("tweet_videos")
+  @@index([tweetId])
+  @@index([vectorized])
+  @@index([transcribed])
+}
+
+model VideoFrame {
+  id          String   @id @default(cuid())
+  videoId     String
+  frameUrl    String?  // Local storage path or URL
+  timestamp   Float    // Timestamp in seconds
+  vectorized  Boolean  @default(false)
+  vectorId    String?  // Reference to vector DB entry
+  createdAt   DateTime @default(now())
+
+  video       TweetVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@map("video_frames")
+  @@index([videoId])
+  @@index([vectorized])
+}
+
+// Chunked content ready for embedding
+model ContentChunk {
+  id           String   @id @default(cuid())
+  sourceType   String   // 'text', 'image', 'video_frame', 'video_transcript'
+  sourceId     String   // Reference to Tweet, TweetImage, VideoFrame, etc.
+  profileId    String   // For quick filtering
+  content      String   @db.Text
+  metadata     Json     // {tweetId, createdAt, likes, etc.}
+  chunkIndex   Int      @default(0)
+  tokenCount   Int      @default(0)
+  vectorized   Boolean  @default(false)
+  vectorId     String?  @unique // Reference to vector DB entry
+  createdAt    DateTime @default(now())
+
+  profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("content_chunks")
+  @@index([profileId])
+  @@index([vectorized])
+  @@index([sourceType])
+  @@index([sourceId])
+}
+
+// Job tracking for async operations
+model ScrapeJob {
+  id              String   @id @default(cuid())
+  profileId       String
+  jobId           String   @unique // BullMQ job ID
+  status          String   // 'queued', 'active', 'completed', 'failed'
+  progress        Int      @default(0) // 0-100
+  tweetsScraped   Int      @default(0)
+  imagesFound     Int      @default(0)
+  videosFound     Int      @default(0)
+  error           String?  @db.Text
+  startedAt       DateTime @default(now())
+  completedAt     DateTime?
+
+  profile         Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("scrape_jobs")
+  @@index([profileId])
+  @@index([status])
+  @@index([jobId])
+}
+
+model EmbeddingJob {
+  id              String   @id @default(cuid())
+  profileId       String?  // Nullable for batch jobs
+  jobId           String   @unique
+  status          String
+  progress        Int      @default(0)
+  chunksProcessed Int      @default(0)
+  chunksTotal     Int      @default(0)
+  error           String?  @db.Text
+  startedAt       DateTime @default(now())
+  completedAt     DateTime?
+
+  profile         Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("embedding_jobs")
+  @@index([profileId])
+  @@index([status])
+  @@index([jobId])
 }

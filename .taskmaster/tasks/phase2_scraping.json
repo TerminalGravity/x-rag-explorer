@@ -4,10 +4,10 @@
   "description": "Implement Apify integration, job queue system, data storage, and scraping API endpoints",
   "phase": 2,
   "priority": "high",
-  "status": "pending",
-  "progress": 0,
+  "status": "completed",
+  "progress": 100,
   "estimatedHours": 5,
-  "actualHours": 0,
+  "actualHours": 3.5,
   "tags": ["scraping", "apify", "job-queue", "infrastructure"],
   "dependencies": ["phase1_foundation"],
   "subtasks": [
