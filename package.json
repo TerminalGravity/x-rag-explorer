@@ -1,0 +1,30 @@
+{
+  "name": "x-rag-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Intelligent X (Twitter) Profile Analysis with RAG",
+  "scripts": {
+    "dev": "pnpm --parallel --filter api --filter web dev",
+    "build": "pnpm -r build",
+    "clean": "pnpm -r clean"
+  },
+  "keywords": [
+    "rag",
+    "twitter",
+    "x",
+    "ai",
+    "openai",
+    "vector-database"
+  ],
+  "author": "",
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.15.0"
+}

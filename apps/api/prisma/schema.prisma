@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id              String    @id @default(cuid())
+  username        String    @unique
+  displayName     String?
+  bio             String?
+  followerCount   Int       @default(0)
+  followingCount  Int       @default(0)
+  profileImageUrl String?
+  addedAt         DateTime  @default(now())
+  lastScrapedAt   DateTime?
+  scrapingStatus  String    @default("pending") // pending, in_progress, completed, failed
+
+  tweets          Tweet[]
+
+  @@map("profiles")
+  @@index([username])
+  @@index([scrapingStatus])
+}
+
+model Tweet {
+  id           String   @id @default(cuid())
+  tweetId      String   @unique
+  profileId    String
+  text         String   @db.Text
+  createdAt    DateTime
+  likes        Int      @default(0)
+  retweets     Int      @default(0)
+  replies      Int      @default(0)
+  isThread     Boolean  @default(false)
+  threadId     String?
+  scrapedAt    DateTime @default(now())
+  vectorized   Boolean  @default(false)
+
+  profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("tweets")
+  @@index([profileId])
+  @@index([createdAt])
+  @@index([vectorized])
+  @@index([threadId])
+}

@@ -1,0 +1,153 @@
+{
+  "id": "phase2_scraping",
+  "title": "Phase 2: Scraping Infrastructure",
+  "description": "Implement Apify integration, job queue system, data storage, and scraping API endpoints",
+  "phase": 2,
+  "priority": "high",
+  "status": "pending",
+  "progress": 0,
+  "estimatedHours": 5,
+  "actualHours": 0,
+  "tags": ["scraping", "apify", "job-queue", "infrastructure"],
+  "dependencies": ["phase1_foundation"],
+  "subtasks": [
+    {
+      "id": "2.1",
+      "title": "Apify Integration",
+      "status": "pending",
+      "items": [
+        {
+          "id": "2.1.1",
+          "description": "Create ApifyService class",
+          "status": "pending",
+          "files": ["apps/api/src/services/scraper/ApifyService.ts"]
+        },
+        {
+          "id": "2.1.2",
+          "description": "Implement scrapeProfile() method",
+          "status": "pending"
+        },
+        {
+          "id": "2.1.3",
+          "description": "Implement scrapeTweets() method",
+          "status": "pending"
+        },
+        {
+          "id": "2.1.4",
+          "description": "Add error handling and retries",
+          "status": "pending"
+        },
+        {
+          "id": "2.1.5",
+          "description": "Test with a real X profile",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "2.2",
+      "title": "Job Queue System",
+      "status": "pending",
+      "items": [
+        {
+          "id": "2.2.1",
+          "description": "Set up BullMQ with Redis",
+          "status": "pending",
+          "files": ["apps/api/src/services/queue/QueueService.ts"]
+        },
+        {
+          "id": "2.2.2",
+          "description": "Create 'scraping' queue",
+          "status": "pending"
+        },
+        {
+          "id": "2.2.3",
+          "description": "Implement job processor",
+          "status": "pending"
+        },
+        {
+          "id": "2.2.4",
+          "description": "Add job status tracking",
+          "status": "pending"
+        },
+        {
+          "id": "2.2.5",
+          "description": "Create webhook for job completion",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "2.3",
+      "title": "Data Storage",
+      "status": "pending",
+      "items": [
+        {
+          "id": "2.3.1",
+          "description": "Create Prisma migrations for scraped data",
+          "status": "pending"
+        },
+        {
+          "id": "2.3.2",
+          "description": "Implement data normalization (Apify → DB schema)",
+          "status": "pending"
+        },
+        {
+          "id": "2.3.3",
+          "description": "Add deduplication logic (avoid re-scraping same tweets)",
+          "status": "pending"
+        },
+        {
+          "id": "2.3.4",
+          "description": "Create indexes for performance",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "2.4",
+      "title": "API Endpoints",
+      "status": "pending",
+      "items": [
+        {
+          "id": "2.4.1",
+          "description": "POST /api/profiles - Add new profile to scrape",
+          "status": "pending",
+          "files": ["apps/api/src/routes/profiles.ts"]
+        },
+        {
+          "id": "2.4.2",
+          "description": "GET /api/profiles - List all profiles",
+          "status": "pending"
+        },
+        {
+          "id": "2.4.3",
+          "description": "POST /api/profiles/:id/scrape - Trigger scraping job",
+          "status": "pending"
+        },
+        {
+          "id": "2.4.4",
+          "description": "GET /api/jobs/:id - Get job status",
+          "status": "pending"
+        },
+        {
+          "id": "2.4.5",
+          "description": "GET /api/profiles/:id/tweets - Get scraped tweets",
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "deliverables": [
+    "Working scraper that stores tweets in PostgreSQL",
+    "Job queue handling long-running scraping tasks",
+    "API endpoints for triggering and monitoring scrapes",
+    "Successfully scraped at least one real X profile"
+  ],
+  "prerequisites": [
+    "Redis running locally or accessible",
+    "Apify API key configured",
+    "PostgreSQL database running",
+    "Phase 1 completed"
+  ]
+}

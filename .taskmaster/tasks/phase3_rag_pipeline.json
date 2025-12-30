@@ -1,0 +1,156 @@
+{
+  "id": "phase3_rag_pipeline",
+  "title": "Phase 3: Vectorization & RAG Pipeline",
+  "description": "Implement text chunking, embeddings, vector database, and RAG query pipeline",
+  "phase": 3,
+  "priority": "high",
+  "status": "pending",
+  "progress": 0,
+  "estimatedHours": 6,
+  "actualHours": 0,
+  "tags": ["rag", "vectorization", "embeddings", "ai"],
+  "dependencies": ["phase2_scraping"],
+  "subtasks": [
+    {
+      "id": "3.1",
+      "title": "Chunking Strategy",
+      "status": "pending",
+      "items": [
+        {
+          "id": "3.1.1",
+          "description": "Implement text chunking logic (single tweets → 1 chunk, threads → multiple)",
+          "status": "pending",
+          "files": ["apps/api/src/services/vectorization/ChunkingStrategy.ts"]
+        },
+        {
+          "id": "3.1.2",
+          "description": "Add metadata extraction (hashtags, mentions, dates)",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "title": "Embedding Service",
+      "status": "pending",
+      "items": [
+        {
+          "id": "3.2.1",
+          "description": "Create EmbeddingService class with OpenAI integration",
+          "status": "pending",
+          "files": ["apps/api/src/services/vectorization/EmbeddingService.ts"]
+        },
+        {
+          "id": "3.2.2",
+          "description": "Implement batch processing for embeddings",
+          "status": "pending"
+        },
+        {
+          "id": "3.2.3",
+          "description": "Add rate limiting and error handling",
+          "status": "pending"
+        },
+        {
+          "id": "3.2.4",
+          "description": "Cache embeddings to avoid re-embedding",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "title": "Vector Database Setup",
+      "status": "pending",
+      "items": [
+        {
+          "id": "3.3.1",
+          "description": "Set up Pinecone index (1536 dimensions, cosine metric)",
+          "status": "pending"
+        },
+        {
+          "id": "3.3.2",
+          "description": "Create VectorStore abstraction",
+          "status": "pending",
+          "files": ["apps/api/src/services/vectorization/VectorStore.ts"]
+        },
+        {
+          "id": "3.3.3",
+          "description": "Implement upsert() for adding vectors",
+          "status": "pending"
+        },
+        {
+          "id": "3.3.4",
+          "description": "Implement query() for similarity search",
+          "status": "pending"
+        },
+        {
+          "id": "3.3.5",
+          "description": "Add metadata filtering (by profile, date range)",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "title": "RAG Pipeline",
+      "status": "pending",
+      "items": [
+        {
+          "id": "3.4.1",
+          "description": "Create RAGPipeline class",
+          "status": "pending",
+          "files": ["apps/api/src/services/rag/RAGPipeline.ts"]
+        },
+        {
+          "id": "3.4.2",
+          "description": "Implement query flow: embed → search → build context → GPT",
+          "status": "pending"
+        },
+        {
+          "id": "3.4.3",
+          "description": "Add streaming support for responses",
+          "status": "pending"
+        },
+        {
+          "id": "3.4.4",
+          "description": "Implement conversation history (multi-turn chat)",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "3.5",
+      "title": "API Endpoints",
+      "status": "pending",
+      "items": [
+        {
+          "id": "3.5.1",
+          "description": "POST /api/chat - Ask question via RAG",
+          "status": "pending",
+          "files": ["apps/api/src/routes/chat.ts"]
+        },
+        {
+          "id": "3.5.2",
+          "description": "POST /api/vectorize/:profileId - Trigger vectorization",
+          "status": "pending"
+        },
+        {
+          "id": "3.5.3",
+          "description": "GET /api/vectors/stats - Vector database statistics",
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "deliverables": [
+    "Working RAG system that answers questions about scraped profiles",
+    "Embeddings stored in Pinecone",
+    "Chat API with streaming responses",
+    "Conversation history support"
+  ],
+  "prerequisites": [
+    "OpenAI API key configured",
+    "Pinecone account and API key",
+    "Phase 2 completed with scraped data"
+  ]
+}
