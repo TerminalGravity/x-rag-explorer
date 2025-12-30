@@ -1,6 +1,8 @@
 import { Queue, Worker, Job } from 'bullmq';
-import { QUEUE_CONFIG } from '@x-rag/config';
-import { prisma } from '../../utils/db';
+import { QUEUE_CONFIG } from '../../config/queue.config';
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
 import { ChunkingService } from '../vectorization/ChunkingService';
 import { EmbeddingService } from '../vectorization/EmbeddingService';
 import { VectorStore, VectorUpsertData } from '../vectorization/VectorStore';

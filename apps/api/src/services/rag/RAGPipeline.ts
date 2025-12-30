@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { OPENAI_CONFIG, RAG_CONFIG } from '@x-rag/config';
+import { OPENAI_CONFIG, RAG_CONFIG } from '../../config/queue.config';
 import { EmbeddingService } from '../vectorization/EmbeddingService';
 import { VectorStore, VectorQueryResult } from '../vectorization/VectorStore';
 

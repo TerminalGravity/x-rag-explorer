@@ -42,3 +42,17 @@ export const APIFY_CONFIG = {
   TIMEOUT_MINUTES: 10,
   MAX_RETRIES: 3,
 } as const;
+
+export const RAG_CONFIG = {
+  TOP_K_RESULTS: 20,
+  MAX_CONTEXT_TOKENS: 4000,
+  TEMPERATURE: 0.7,
+  MIN_SIMILARITY: 0.5,
+} as const;
+
+export const VECTOR_CONFIG = {
+  DIMENSIONS: 1536,
+  METRIC: 'cosine' as const,
+  INDEX_TYPE: 'ivfflat' as const,
+  LISTS: 100, // For IVFFlat index
+} as const;

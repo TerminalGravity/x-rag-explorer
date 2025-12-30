@@ -6,6 +6,27 @@ export interface ScrapeProfileInput {
   maxTweets?: number;
 }
 
+export interface TweetMedia {
+  images?: Array<{
+    url: string;
+    altText?: string;
+    width?: number;
+    height?: number;
+  }>;
+  videos?: Array<{
+    url: string;
+    thumbnailUrl?: string;
+    duration?: number;
+    width?: number;
+    height?: number;
+    variants?: Array<{
+      bitrate: number;
+      url: string;
+      contentType: string;
+    }>;
+  }>;
+}
+
 export interface ScrapedTweetData {
   id: string;
   text: string;
@@ -15,6 +36,7 @@ export interface ScrapedTweetData {
   replies: number;
   isThread: boolean;
   threadId?: string;
+  media?: TweetMedia; // Added multimodal support
   author: {
     username: string;
     displayName: string;
@@ -125,25 +147,57 @@ export class ApifyService {
       profileImageUrl: firstItem.author?.profilePicture,
     };
 
-    // Transform tweets
-    const tweets: ScrapedTweetData[] = items.map((item) => ({
-      id: item.id || item.tweetId || String(Date.now()),
-      text: item.text || item.fullText || '',
-      createdAt: item.createdAt || new Date().toISOString(),
-      likes: item.likeCount || item.favoriteCount || 0,
-      retweets: item.retweetCount || 0,
-      replies: item.replyCount || 0,
-      isThread: item.isThread || false,
-      threadId: item.conversationId,
-      author: {
-        username: item.author?.userName || username,
-        displayName: item.author?.name || username,
-        bio: item.author?.description,
-        followersCount: item.author?.followers || 0,
-        followingCount: item.author?.following || 0,
-        profileImageUrl: item.author?.profilePicture,
-      },
-    }));
+    // Transform tweets with multimodal content
+    const tweets: ScrapedTweetData[] = items.map((item) => {
+      // Extract media content
+      const media: TweetMedia = {};
+
+      // Extract images
+      if (item.photos && Array.isArray(item.photos) && item.photos.length > 0) {
+        media.images = item.photos.map((photo: any) => ({
+          url: photo.url || photo,
+          altText: photo.alt_text,
+          width: photo.width,
+          height: photo.height,
+        }));
+      }
+
+      // Extract videos
+      if (item.videos && Array.isArray(item.videos) && item.videos.length > 0) {
+        media.videos = item.videos.map((video: any) => ({
+          url: video.url || video.videoUrl,
+          thumbnailUrl: video.thumbnail || video.posterUrl,
+          duration: video.durationMs ? Math.floor(video.durationMs / 1000) : undefined,
+          width: video.width,
+          height: video.height,
+          variants: video.variants ? video.variants.map((v: any) => ({
+            bitrate: v.bitrate,
+            url: v.url,
+            contentType: v.content_type || v.contentType || 'video/mp4',
+          })) : undefined,
+        }));
+      }
+
+      return {
+        id: item.id || item.tweetId || String(Date.now()),
+        text: item.text || item.fullText || '',
+        createdAt: item.createdAt || new Date().toISOString(),
+        likes: item.likeCount || item.favoriteCount || 0,
+        retweets: item.retweetCount || 0,
+        replies: item.replyCount || 0,
+        isThread: item.isThread || false,
+        threadId: item.conversationId,
+        media: Object.keys(media).length > 0 ? media : undefined,
+        author: {
+          username: item.author?.userName || username,
+          displayName: item.author?.name || username,
+          bio: item.author?.description,
+          followersCount: item.author?.followers || 0,
+          followingCount: item.author?.following || 0,
+          profileImageUrl: item.author?.profilePicture,
+        },
+      };
+    });
 
     return { profile, tweets };
   }

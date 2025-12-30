@@ -1,4 +1,4 @@
-import { OPENAI_CONFIG, RAG_CONFIG } from '@x-rag/config';
+import { OPENAI_CONFIG, RAG_CONFIG } from '../../config/queue.config';
 import { prisma } from '../../utils/db';
 
 export interface ChunkMetadata {

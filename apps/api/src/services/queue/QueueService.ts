@@ -143,11 +143,19 @@ export class QueueService {
 
       await job.updateProgress(60);
 
-      // Save tweets to database
+      // Save tweets to database with multimodal content
       let tweetsCreated = 0;
+      let imagesFound = 0;
+      let videosFound = 0;
+
       for (const tweet of result.tweets) {
         try {
-          await prisma.tweet.upsert({
+          // Determine media flags
+          const hasImages = Boolean(tweet.media?.images && tweet.media.images.length > 0);
+          const hasVideos = Boolean(tweet.media?.videos && tweet.media.videos.length > 0);
+
+          // Upsert tweet
+          const savedTweet = await prisma.tweet.upsert({
             where: { tweetId: tweet.id },
             create: {
               tweetId: tweet.id,
@@ -159,22 +167,88 @@ export class QueueService {
               replies: tweet.replies,
               isThread: tweet.isThread,
               threadId: tweet.threadId,
+              hasImages,
+              hasVideos,
             },
             update: {
               likes: tweet.likes,
               retweets: tweet.retweets,
               replies: tweet.replies,
+              hasImages,
+              hasVideos,
             },
           });
+
+          // Save images
+          if (tweet.media?.images) {
+            for (let i = 0; i < tweet.media.images.length; i++) {
+              const image = tweet.media.images[i];
+              await prisma.tweetImage.upsert({
+                where: {
+                  tweetId_position: {
+                    tweetId: savedTweet.id,
+                    position: i,
+                  },
+                },
+                create: {
+                  tweetId: savedTweet.id,
+                  imageUrl: image.url,
+                  altText: image.altText,
+                  width: image.width,
+                  height: image.height,
+                  position: i,
+                },
+                update: {
+                  imageUrl: image.url,
+                  altText: image.altText,
+                  width: image.width,
+                  height: image.height,
+                },
+              });
+              imagesFound++;
+            }
+          }
+
+          // Save videos
+          if (tweet.media?.videos) {
+            for (const video of tweet.media.videos) {
+              await prisma.tweetVideo.upsert({
+                where: {
+                  tweetId: savedTweet.id,
+                },
+                create: {
+                  tweetId: savedTweet.id,
+                  videoUrl: video.url,
+                  thumbnailUrl: video.thumbnailUrl,
+                  duration: video.duration,
+                  width: video.width,
+                  height: video.height,
+                  variants: video.variants ? (video.variants as any) : null,
+                },
+                update: {
+                  videoUrl: video.url,
+                  thumbnailUrl: video.thumbnailUrl,
+                  duration: video.duration,
+                  width: video.width,
+                  height: video.height,
+                  variants: video.variants ? (video.variants as any) : null,
+                },
+              });
+              videosFound++;
+            }
+          }
+
           tweetsCreated++;
         } catch (error) {
           console.warn(`⚠️  Failed to save tweet ${tweet.id}:`, error);
         }
       }
 
+      console.log(`📊 Saved ${tweetsCreated} tweets, ${imagesFound} images, ${videosFound} videos`);
+
       await job.updateProgress(90);
 
-      // Update profile with latest data
+      // Update profile with latest data and multimodal stats
       await prisma.profile.update({
         where: { id: profileId },
         data: {
@@ -185,6 +259,32 @@ export class QueueService {
           profileImageUrl: result.profile.profileImageUrl,
           lastScrapedAt: new Date(),
           scrapingStatus: 'completed',
+          totalTweets: tweetsCreated,
+          totalImages: imagesFound,
+          totalVideos: videosFound,
+        },
+      });
+
+      // Update ScrapeJob in database
+      await prisma.scrapeJob.upsert({
+        where: { jobId: job.id! },
+        create: {
+          jobId: job.id!,
+          profileId,
+          status: 'completed',
+          progress: 100,
+          tweetsScraped: tweetsCreated,
+          imagesFound,
+          videosFound,
+          completedAt: new Date(),
+        },
+        update: {
+          status: 'completed',
+          progress: 100,
+          tweetsScraped: tweetsCreated,
+          imagesFound,
+          videosFound,
+          completedAt: new Date(),
         },
       });
 

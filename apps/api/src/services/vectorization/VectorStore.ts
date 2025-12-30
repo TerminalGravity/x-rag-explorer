@@ -1,5 +1,5 @@
 import { Pinecone, PineconeRecord } from '@pinecone-database/pinecone';
-import { VECTOR_CONFIG } from '@x-rag/config';
+import { VECTOR_CONFIG } from '../../config/queue.config';
 
 export interface VectorMetadata {
   chunkId: string;

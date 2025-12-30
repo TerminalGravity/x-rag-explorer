@@ -82,6 +82,7 @@ model TweetImage {
 
   tweet       Tweet    @relation(fields: [tweetId], references: [id], onDelete: Cascade)
 
+  @@unique([tweetId, position])
   @@map("tweet_images")
   @@index([tweetId])
   @@index([vectorized])
@@ -89,7 +90,7 @@ model TweetImage {
 
 model TweetVideo {
   id           String   @id @default(cuid())
-  tweetId      String
+  tweetId      String   @unique
   videoUrl     String   // MP4 URL from Apify
   thumbnailUrl String?
   duration     Int?     // Duration in seconds

@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { OPENAI_CONFIG } from '@x-rag/config';
+import { OPENAI_CONFIG } from '../../config/queue.config';
 
 export interface EmbeddingResult {
   chunkId: string;
